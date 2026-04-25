@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clops Demo Level</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <div>
+          <p id="levelEyebrow" class="eyebrow">World 1-1: The Prison Depths</p>
+          <h1 id="levelTitle">Clops: Bridge &amp; Blorp</h1>
+        </div>
+        <div class="hero__stats" aria-live="polite">
+          <span><strong id="savedCount">0</strong> saved</span>
+          <span><strong id="lostCount">0</strong> lost</span>
+          <span><strong id="remainingCount">6</strong> wandering</span>
+        </div>
+      </header>
+
+      <section class="game-layout">
+        <aside class="panel panel--spellbook" aria-label="Spellbook">
+          <div class="mana-card">
+            <div class="mana-card__label">
+              <span>Mana</span>
+              <strong id="manaText">100 / 150</strong>
+            </div>
+            <div class="mana-meter" aria-hidden="true">
+              <div id="manaFill" class="mana-meter__fill"></div>
+            </div>
+          </div>
+
+          <div>
+            <h2>Spellbook</h2>
+            <p class="muted">Select a spell, then click or drag on the dungeon. Hotkeys: 1-4.</p>
+            <div id="spellbook" class="spellbook"></div>
+          </div>
+
+          <div class="objective">
+            <h2>Objective</h2>
+            <p id="objectiveSummary">Save at least 4 of 6 Clops. Perfect run: save all six.</p>
+            <ul id="objectiveTips"></ul>
+          </div>
+        </aside>
+
+        <section class="stage-wrap" aria-label="Playable Clops demo">
+          <div class="stage-toolbar">
+            <span id="levelStatus">Waiting for the mage.</span>
+            <div class="toolbar-groups">
+              <div class="level-tools" aria-label="Level tools">
+                <button id="previousLevelButton" class="small-button" type="button" aria-label="Previous level">Prev</button>
+                <select id="levelSelect" class="level-select" aria-label="Select level"></select>
+                <button id="nextLevelButton" class="small-button" type="button" aria-label="Next level">Next</button>
+                <button id="importButton" class="small-button" type="button">Import JSON</button>
+                <button id="exportButton" class="small-button" type="button">Export JSON</button>
+                <input id="importInput" type="file" accept="application/json,.json" hidden />
+              </div>
+              <div class="toolbar-actions">
+                <button id="pauseButton" class="small-button" type="button">Pause</button>
+                <button id="restartButton" class="small-button" type="button">Restart</button>
+              </div>
+            </div>
+          </div>
+          <div class="stage">
+            <canvas id="gameCanvas" width="960" height="620" aria-label="Isometric dungeon level"></canvas>
+            <div id="cursorHint" class="cursor-hint" hidden></div>
+            <div id="modal" class="modal">
+              <div class="modal__card">
+                <p id="modalEyebrow" class="eyebrow">Tutorial Demo</p>
+                <h2 id="modalTitle">Rescue the Clops</h2>
+                <p id="modalText">
+                  Six baby cyclopes will waddle forward without thinking. Use Tier 1 magic
+                  to guide them across the pit, around the spikes, and into the glowing nursery.
+                </p>
+                <button id="modalButton" class="primary-button" type="button">Start Rescue</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./levels.js"></script>
+    <script src="./game.js"></script>
+  </body>
+</html>

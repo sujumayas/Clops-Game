@@ -1,0 +1,111 @@
+{
+  "id": "world-1-11",
+  "world": "World 1-11",
+  "subtitle": "The Prison Depths",
+  "title": "Apprentice Trial",
+  "width": 14,
+  "height": 9,
+  "start": {
+    "x": 1,
+    "y": 4,
+    "direction": "east"
+  },
+  "requiredSaved": 6,
+  "clopCount": 8,
+  "spawnGap": 0.72,
+  "mana": {
+    "start": 55,
+    "max": 90,
+    "regen": 4
+  },
+  "allowedSpells": [
+    "bridge",
+    "breeze",
+    "light",
+    "ward"
+  ],
+  "tiles": {
+    " ": {
+      "kind": "void",
+      "walkable": false,
+      "visual": "void",
+      "label": "Void"
+    },
+    ".": {
+      "kind": "floor",
+      "walkable": true,
+      "visual": "stone",
+      "wardable": true,
+      "label": "Stone floor"
+    },
+    "S": {
+      "kind": "start",
+      "walkable": true,
+      "visual": "startRune",
+      "wardable": true,
+      "label": "Start rune"
+    },
+    "N": {
+      "kind": "goal",
+      "walkable": true,
+      "visual": "nursery",
+      "label": "Nursery gate"
+    },
+    "P": {
+      "kind": "pit",
+      "walkable": true,
+      "fatal": "unlessBridge",
+      "bridgeTarget": true,
+      "visual": "pit",
+      "label": "Pit"
+    },
+    "H": {
+      "kind": "hiddenFloor",
+      "walkable": true,
+      "fatal": "unlessRevealed",
+      "revealable": true,
+      "visual": "hidden",
+      "revealedVisual": "hiddenRevealed",
+      "wardableWhenRevealed": true,
+      "label": "Hidden floor"
+    },
+    "^": {
+      "kind": "spikes",
+      "walkable": true,
+      "fatal": "always",
+      "visual": "spikes",
+      "label": "Spike floor"
+    }
+  },
+  "intro": {
+    "eyebrow": "Tier 1 Trial",
+    "title": "Apprentice Trial",
+    "text": "The final prison route mixes every apprentice lesson: bridges, breezes, hidden stones, and ward timing.",
+    "button": "Start Trial"
+  },
+  "objective": {
+    "summary": "Save at least 6 of 8 Clops by combining all Tier 1 tools.",
+    "tips": [
+      "Bridge the first pit and reveal the hidden lower route.",
+      "Use breezes to turn down, then right.",
+      "Use Minor Ward near the start if you need to hold the wave while mana refills."
+    ]
+  },
+  "status": {
+    "waiting": "The apprentice trial is ready.",
+    "start": "Bridge, reveal, breeze down, bridge again, then breeze right.",
+    "restart": "Restarted. Set the early bridge first, then prepare the lower route.",
+    "lost": "The trial needs all the route pieces in order. Use a ward to buy time if the wave outruns your mana."
+  },
+  "rows": [
+    "     .        ",
+    "     .        ",
+    "     .        ",
+    "     .        ",
+    " S.P..^       ",
+    "     H        ",
+    "     HHPHN^   ",
+    "              ",
+    "              "
+  ]
+}
