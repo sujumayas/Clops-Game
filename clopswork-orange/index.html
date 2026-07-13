@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clopswork Orange — Clockwork Diorama Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#app">Skip to the clockwork</a>
+    <main id="app" class="app">
+      <header class="masthead">
+        <div><p class="eyebrow">Clockwork Diorama Prototype</p><h1>Clopswork <span>Orange</span></h1></div>
+        <button id="aboutButton" class="quiet-button" type="button">How this test works</button>
+      </header>
+
+      <nav id="roomTabs" class="room-tabs" aria-label="Prototype rooms"></nav>
+
+      <section class="workspace">
+        <aside class="panel inspector" aria-labelledby="roomTitle">
+          <p id="roomNumber" class="eyebrow"></p>
+          <h2 id="roomTitle"></h2>
+          <p id="roomBrief" class="brief"></p>
+
+          <section aria-labelledby="rulesTitle">
+            <h3 id="rulesTitle">Clop rules</h3>
+            <div id="ruleCards" class="rule-cards"></div>
+          </section>
+
+          <section aria-labelledby="controlsTitle">
+            <div class="section-heading"><h3 id="controlsTitle">Configure while stopped</h3><span id="configurationState" class="state-pill">Blueprint</span></div>
+            <div id="configurationControls" class="configuration-controls"></div>
+          </section>
+
+          <section class="objective" aria-labelledby="objectiveTitle">
+            <h3 id="objectiveTitle">Completion condition</h3>
+            <p id="objectiveText"></p>
+          </section>
+        </aside>
+
+        <section class="diorama-panel" aria-label="Clockwork room">
+          <div class="clockbar">
+            <div><span class="clock-label">Clock</span><strong id="chimeLabel">Blueprint</strong></div>
+            <ol id="phaseOrder" class="phase-order" aria-label="Chime resolution order">
+              <li data-phase="mechanisms">1 Gears</li><li data-phase="intent">2 Intent</li><li data-phase="movement">3 Move</li><li data-phase="arrival">4 Resolve</li>
+            </ol>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="dioramaCanvas" width="1000" height="650" tabindex="0" aria-label="Isometric clockwork puzzle"></canvas>
+            <div id="hoverCard" class="hover-card" hidden></div>
+          </div>
+          <div id="timeline" class="timeline" aria-label="Clockwork timeline"></div>
+          <div id="message" class="message" role="status"></div>
+          <div class="transport" aria-label="Clock controls">
+            <button id="windButton" class="primary-button" type="button">Wind</button>
+            <button id="pauseButton" type="button">Pause</button>
+            <button id="stepButton" type="button">Step one chime</button>
+            <button id="rewindButton" type="button">Rewind</button>
+            <button id="blueprintButton" type="button">Return to blueprint</button>
+            <button id="resetButton" class="danger-button" type="button">Reset configuration</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="aboutDialog">
+      <div class="dialog-copy"><p class="eyebrow">Prototype rules</p><h2>The Clops prove the machine</h2><p>Configure mechanisms while the room is stopped. Wind the clock to execute deterministic chimes. Clops never choose a route: their facing, cadence, and the architecture decide every result.</p><p>Step and Rewind are free. A failed run should teach you exactly which consequence broke the design.</p><label><input id="reducedMotion" type="checkbox" /> Reduce movement animation</label><div class="dialog-actions"><button id="closeAboutButton" class="primary-button" type="button">Enter the workshop</button></div></div>
+    </dialog>
+
+    <script src="./rooms.js"></script>
+    <script src="./game.js"></script>
+  </body>
+</html>

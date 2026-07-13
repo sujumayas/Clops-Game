@@ -1,420 +1,103 @@
-(() => {
+(function () {
   "use strict";
 
-const DEFAULT_TILE_DEFINITIONS = {
-  " ": {
-    kind: "void",
-    walkable: false,
-    visual: "void",
-    label: "Void",
-  },
-  ".": {
-    kind: "floor",
-    walkable: true,
-    visual: "stone",
-    wardable: true,
-    label: "Stone floor",
-  },
-  S: {
-    kind: "start",
-    walkable: true,
-    visual: "startRune",
-    wardable: true,
-    label: "Start rune",
-  },
-  N: {
-    kind: "goal",
-    walkable: true,
-    visual: "nursery",
-    label: "Nursery gate",
-  },
-  P: {
-    kind: "pit",
-    walkable: true,
-    fatal: "unlessBridge",
-    bridgeTarget: true,
-    visual: "pit",
-    label: "Pit",
-  },
-  H: {
-    kind: "hiddenFloor",
-    walkable: true,
-    fatal: "unlessRevealed",
-    revealable: true,
-    visual: "hidden",
-    revealedVisual: "hiddenRevealed",
-    wardableWhenRevealed: true,
-    label: "Hidden floor",
-  },
-  "^": {
-    kind: "spikes",
-    walkable: true,
-    fatal: "always",
-    visual: "spikes",
-    label: "Spike floor",
-  },
-};
-
-function copyDefaultTiles() {
-  return JSON.parse(JSON.stringify(DEFAULT_TILE_DEFINITIONS));
-}
-
-function makeLevel(level) {
-  const width = level.width || 14;
-  const rows = level.rows.map((row) => row.padEnd(width, " "));
-  return {
-    width,
-    height: rows.length,
-    tiles: copyDefaultTiles(),
-    ...level,
-    width,
-    height: rows.length,
-    rows,
+  const TILES = {
+    " ": { kind: "void", walkable: false, label: "Void" },
+    ".": { kind: "floor", walkable: true, wardable: true, label: "Stone" },
+    S: { kind: "start", walkable: true, wardable: true, label: "Cell door" },
+    N: { kind: "goal", walkable: true, label: "Nursery" },
+    P: { kind: "pit", walkable: true, fatal: "pit", bridgeable: true, label: "Gap" },
+    X: { kind: "spikes", walkable: true, fatal: "spikes", wardable: true, label: "Spikes" },
+    H: { kind: "shyFloor", walkable: true, fatal: "shadow", revealable: true, label: "Shy shadow-floor" },
+    W: { kind: "water", walkable: true, fatal: "water", freezable: true, label: "Deep water" },
+    C: { kind: "current", walkable: true, fatal: "water", freezable: true, current: "east", label: "Current" },
+    U: { kind: "ramp", walkable: true, wardable: true, label: "Ramp" },
+    E: { kind: "floor", walkable: true, wardable: true, elevation: 1, label: "Raised walk" },
+    G: { kind: "gate", walkable: true, gated: true, label: "Flood gate" },
+    T: { kind: "switch", walkable: true, wardable: true, label: "Switch" },
+    A: { kind: "swap", walkable: true, swapTag: "path", wardable: true, label: "Moon slab" },
+    B: { kind: "swap", walkable: false, swapTag: "path", label: "Sun slab" },
   };
-}
 
-const BUILT_IN_LEVELS = [
-  makeLevel({
-    id: "world-1-01",
-    world: "World 1-1",
-    subtitle: "The Prison Depths",
-    title: "Bridge & Blorp",
-    start: { x: 1, y: 4, direction: "east" },
-    requiredSaved: 4,
-    clopCount: 6,
-    spawnGap: 0.9,
-    mana: { start: 100, max: 150, regen: 5 },
-    allowedSpells: ["bridge", "breeze", "light", "ward"],
-    intro: {
-      eyebrow: "Tutorial Demo",
-      title: "Rescue the Clops",
-      text:
-        "Six baby cyclopes will waddle forward without thinking. Use Tier 1 magic to guide them across the pit, around the spikes, and into the glowing nursery.",
-      button: "Start Rescue",
-    },
-    objective: {
-      summary: "Save at least 4 of 6 Clops. Perfect run: save all six.",
-      tips: [
-        "Bridge the first pit.",
-        "Reveal the hidden lower path.",
-        "Place a breeze right of the fork, then drag left/down to send Clops down.",
-      ],
-    },
-    status: {
-      waiting: "Waiting for the mage.",
-      start: "Bridge the pit before the first Clops reaches it.",
-      restart: "Restarted. Bridge, reveal, then place a breeze right of the fork.",
-      lost:
-        "The nursery needs at least four rescues. Restart, bridge earlier, reveal the hidden path, then place a breeze right of the fork and drag left/down.",
-    },
-    rows: [
-      "",
-      "",
-      "",
-      "",
-      " S...P..^",
-      "       H",
-      "       H",
-      "       N",
-      "",
-    ],
-  }),
-  makeLevel({
-    id: "world-1-02",
-    world: "World 1-2",
-    subtitle: "The Prison Depths",
-    title: "Open the Gate",
-    start: { x: 1, y: 4, direction: "east" },
-    requiredSaved: 4,
-    clopCount: 4,
-    spawnGap: 0.85,
-    mana: { start: 80, max: 100, regen: 4 },
-    allowedSpells: [],
-    intro: {
-      eyebrow: "Controls",
-      title: "Open the Gate",
-      text: "Start the rescue, pause when you need to think, and restart cleanly if the timing gets away from you.",
-      button: "Run Level",
-    },
-    objective: {
-      summary: "Save all 4 Clops. No spells are needed.",
-      tips: ["Use the Run, Pause, and Restart controls.", "Watch how Clops keep walking until blocked or saved."],
-    },
-    status: {
-      waiting: "Use Run to open the gate.",
-      start: "The route is safe. Practice pausing and resuming.",
-      restart: "Restarted. The corridor is safe, so focus on the controls.",
-      lost: "This corridor is safe. Restart and let the Clops walk to the nursery.",
-    },
-    rows: ["", "", "", "", " S........N", "", "", "", ""],
-  }),
-  makeLevel({
-    id: "world-1-03",
-    world: "World 1-3",
-    subtitle: "The Prison Depths",
-    title: "First Bridge",
-    start: { x: 1, y: 4, direction: "east" },
-    requiredSaved: 4,
-    clopCount: 5,
-    spawnGap: 0.85,
-    mana: { start: 70, max: 100, regen: 5 },
-    allowedSpells: ["bridge"],
-    intro: {
-      eyebrow: "Arcane Bridge",
-      title: "First Bridge",
-      text: "A single broken tile blocks the way. Cast Arcane Bridge on the pit before the first Clops reaches it.",
-      button: "Start Rescue",
-    },
-    objective: {
-      summary: "Save at least 4 of 5 Clops using Arcane Bridge.",
-      tips: ["Select Arcane Bridge with 1.", "Click the pit tile before the first Clops arrives."],
-    },
-    status: {
-      waiting: "A pit cuts through the corridor.",
-      start: "Bridge the pit before the first Clops reaches it.",
-      restart: "Restarted. Cast Arcane Bridge on the pit early.",
-      lost: "Too many Clops fell. Restart and bridge the pit sooner.",
-    },
-    rows: ["", "", "", "", " S...P....N", "", "", "", ""],
-  }),
-  makeLevel({
-    id: "world-1-04",
-    world: "World 1-4",
-    subtitle: "The Prison Depths",
-    title: "Mana Breathing",
-    start: { x: 1, y: 4, direction: "east" },
-    requiredSaved: 4,
-    clopCount: 5,
-    spawnGap: 0.75,
-    mana: { start: 30, max: 70, regen: 6 },
-    allowedSpells: ["bridge"],
-    intro: {
-      eyebrow: "Mana",
-      title: "Mana Breathing",
-      text: "Two pits split the corridor. You can bridge both, but only if you let mana refill between casts.",
-      button: "Start Rescue",
-    },
-    objective: {
-      summary: "Save at least 4 of 5 Clops with two timed bridges.",
-      tips: ["Bridge the first pit immediately.", "Wait for mana and cooldown, then bridge the second pit."],
-    },
-    status: {
-      waiting: "Two pits, one small mana pool.",
-      start: "Bridge the first pit, then pace the second bridge.",
-      restart: "Restarted. Spend the first bridge early and let mana refill.",
-      lost: "The bridges came too late or expired. Pace the second cast after mana returns.",
-    },
-    rows: ["", "", "", "", " S..P..P..N", "", "", "", ""],
-  }),
-  makeLevel({
-    id: "world-1-05",
-    world: "World 1-5",
-    subtitle: "The Prison Depths",
-    title: "First Breeze",
-    start: { x: 1, y: 4, direction: "east" },
-    requiredSaved: 4,
-    clopCount: 5,
-    spawnGap: 0.8,
-    mana: { start: 60, max: 100, regen: 5 },
-    allowedSpells: ["breeze"],
-    intro: {
-      eyebrow: "Gentle Breeze",
-      title: "First Breeze",
-      text: "The nursery is below the corridor, and spikes wait ahead. Drag a breeze downward from the fork to bend the route.",
-      button: "Start Rescue",
-    },
-    objective: {
-      summary: "Save at least 4 of 5 Clops by redirecting them with Gentle Breeze.",
-      tips: ["Select Gentle Breeze with 2.", "Drag from the tile before the spikes toward left/down."],
-    },
-    status: {
-      waiting: "The safe path turns downward before the spikes.",
-      start: "Place a breeze at the fork and drag left/down.",
-      restart: "Restarted. Use Gentle Breeze to turn the Clops down.",
-      lost: "The Clops marched into spikes. Place the breeze at the fork earlier.",
-    },
-    rows: ["", "", "", "", " S....^", "     .", "     .", "     N", ""],
-  }),
-  makeLevel({
-    id: "world-1-06",
-    world: "World 1-6",
-    subtitle: "The Prison Depths",
-    title: "Over and Down",
-    start: { x: 1, y: 4, direction: "east" },
-    requiredSaved: 5,
-    clopCount: 6,
-    spawnGap: 0.78,
-    mana: { start: 80, max: 120, regen: 5 },
-    allowedSpells: ["bridge", "breeze"],
-    intro: {
-      eyebrow: "Bridge + Breeze",
-      title: "Over and Down",
-      text: "Cross the gap, then turn the line downward before they reach the spikes.",
-      button: "Start Rescue",
-    },
-    objective: {
-      summary: "Save at least 5 of 6 Clops with one bridge and one breeze.",
-      tips: ["Bridge the pit first.", "Place a downward breeze at the fork after the bridge."],
-    },
-    status: {
-      waiting: "A pit comes first, then a fork.",
-      start: "Bridge the pit, then breeze the Clops down.",
-      restart: "Restarted. Bridge first, breeze second.",
-      lost: "The route needs both bridge and breeze. Set them before the group reaches each hazard.",
-    },
-    rows: ["", "", "", "", " S..P..^", "      .", "      .", "      N", ""],
-  }),
-  makeLevel({
-    id: "world-1-07",
-    world: "World 1-7",
-    subtitle: "The Prison Depths",
-    title: "Hidden Stones",
-    start: { x: 1, y: 4, direction: "east" },
-    requiredSaved: 4,
-    clopCount: 5,
-    spawnGap: 0.85,
-    mana: { start: 60, max: 100, regen: 5 },
-    allowedSpells: ["light"],
-    intro: {
-      eyebrow: "Illumination",
-      title: "Hidden Stones",
-      text: "The corridor is there, but the Clops cannot see it. Illuminate the dark tiles before they step onto them.",
-      button: "Start Rescue",
-    },
-    objective: {
-      summary: "Save at least 4 of 5 Clops by revealing the hidden floor.",
-      tips: ["Select Illumination with 3.", "Click near the dark hidden tiles before the group arrives."],
-    },
-    status: {
-      waiting: "Hidden stones lie between the Clops and the nursery.",
-      start: "Reveal the hidden floor before the first Clops reaches it.",
-      restart: "Restarted. Cast Illumination near the hidden corridor.",
-      lost: "The hidden floor was not revealed in time. Light it before the first Clops steps there.",
-    },
-    rows: ["", "", "", "", " S...HHN", "", "", "", ""],
-  }),
-  makeLevel({
-    id: "world-1-08",
-    world: "World 1-8",
-    subtitle: "The Prison Depths",
-    title: "Turn Them Back",
-    start: { x: 7, y: 4, direction: "east" },
-    requiredSaved: 4,
-    clopCount: 5,
-    spawnGap: 0.8,
-    mana: { start: 70, max: 110, regen: 5 },
-    allowedSpells: ["ward"],
-    intro: {
-      eyebrow: "Minor Ward",
-      title: "Turn Them Back",
-      text: "The nursery is behind the Clops, and danger is ahead. Place a ward in front of them so they turn around.",
-      button: "Start Rescue",
-    },
-    objective: {
-      summary: "Save at least 4 of 5 Clops by using Minor Ward as a blocker.",
-      tips: ["Select Minor Ward with 4.", "Place it on the safe floor between the Clops and the spikes."],
-    },
-    status: {
-      waiting: "The Clops are facing the wrong way.",
-      start: "Ward the floor ahead to turn the line back toward the nursery.",
-      restart: "Restarted. Place the ward before the group reaches the spikes.",
-      lost: "The ward was late or misplaced. Block the corridor ahead of the Clops.",
-    },
-    rows: ["", "", "", "", "    N..S..^", "", "", "", ""],
-  }),
-  makeLevel({
-    id: "world-1-09",
-    world: "World 1-9",
-    subtitle: "The Prison Depths",
-    title: "Light the Fork",
-    start: { x: 1, y: 4, direction: "east" },
-    requiredSaved: 5,
-    clopCount: 6,
-    spawnGap: 0.75,
-    mana: { start: 95, max: 130, regen: 5 },
-    allowedSpells: ["bridge", "breeze", "light"],
-    intro: {
-      eyebrow: "Mixed Casting",
-      title: "Light the Fork",
-      text: "The safe turn is hidden below the bridge route. Reveal it, bridge the gap, then use a breeze to send the group down.",
-      button: "Start Rescue",
-    },
-    objective: {
-      summary: "Save at least 5 of 6 Clops using bridge, light, and breeze.",
-      tips: ["Bridge the pit on the main corridor.", "Reveal the hidden lower route.", "Place a downward breeze at the fork."],
-    },
-    status: {
-      waiting: "A hidden fork waits beyond the pit.",
-      start: "Bridge, illuminate, then breeze the Clops down.",
-      restart: "Restarted. Prepare the bridge and hidden path before the group arrives.",
-      lost: "One part of the route was missing. Bridge the pit, reveal the path, and place the fork breeze.",
-    },
-    rows: ["", "", "", "", " S..P..^", "      H", "      H", "      N", ""],
-  }),
-  makeLevel({
-    id: "world-1-10",
-    world: "World 1-10",
-    subtitle: "The Prison Depths",
-    title: "Low Mana Turn",
-    start: { x: 1, y: 4, direction: "east" },
-    requiredSaved: 5,
-    clopCount: 7,
-    spawnGap: 0.75,
-    mana: { start: 45, max: 80, regen: 5 },
-    allowedSpells: ["bridge", "breeze"],
-    intro: {
-      eyebrow: "Timing Pressure",
-      title: "Low Mana Turn",
-      text: "Two bridges and one breeze are enough, but the mana pool is tight. Cast only what the route needs.",
-      button: "Start Rescue",
-    },
-    objective: {
-      summary: "Save at least 5 of 7 Clops with two bridges and one breeze.",
-      tips: ["Bridge the first pit early.", "Use one downward breeze at the turn.", "Let mana refill before bridging the lower pit."],
-    },
-    status: {
-      waiting: "The route is short, but mana is tight.",
-      start: "Spend carefully: bridge, breeze, bridge.",
-      restart: "Restarted. Do not overcast; the second bridge needs mana.",
-      lost: "Mana or timing ran out. Use exactly the bridge, breeze, bridge sequence.",
-    },
-    rows: ["", "", "", "", " S.P..^", "     .", "     P", "     N", ""],
-  }),
-  makeLevel({
-    id: "world-1-11",
-    world: "World 1-11",
-    subtitle: "The Prison Depths",
-    title: "Apprentice Trial",
-    start: { x: 1, y: 4, direction: "east" },
-    requiredSaved: 6,
-    clopCount: 8,
-    spawnGap: 0.72,
-    mana: { start: 55, max: 90, regen: 4 },
-    allowedSpells: ["bridge", "breeze", "light", "ward"],
-    intro: {
-      eyebrow: "Tier 1 Trial",
-      title: "Apprentice Trial",
-      text: "The final prison route mixes every apprentice lesson: bridges, breezes, hidden stones, and ward timing.",
-      button: "Start Trial",
-    },
-    objective: {
-      summary: "Save at least 6 of 8 Clops by combining all Tier 1 tools.",
-      tips: [
-        "Bridge the first pit and reveal the hidden lower route.",
-        "Use breezes to turn down, then right.",
-        "Use Minor Ward near the start if you need to hold the wave while mana refills.",
-      ],
-    },
-    status: {
-      waiting: "The apprentice trial is ready.",
-      start: "Bridge, reveal, breeze down, bridge again, then breeze right.",
-      restart: "Restarted. Set the early bridge first, then prepare the lower route.",
-      lost: "The trial needs all the route pieces in order. Use a ward to buy time if the wave outruns your mana.",
-    },
-    rows: ["", "", "", "", " S.P..^", "     H", "     HHPHN^", "", ""],
-  }),
-];
+  const worlds = [
+    { id: 1, name: "The Prison Depths", blurb: "Cells, ledges, and the Court Wizard's worst filing system." },
+    { id: 2, name: "The Flooded Dungeons", blurb: "The lower castle is sinking. The Nursery is down there somewhere." },
+  ];
 
-window.CLOPS_DEFAULT_TILE_DEFINITIONS = DEFAULT_TILE_DEFINITIONS;
-window.CLOPS_LEVELS = BUILT_IN_LEVELS;
+  const specs = [
+    ["The Escape Route", ["S.........N"], {}, "The corridor is safe. Let the Clops show you how badly they need supervision.", ["Run, pause, and restart are always available."]],
+    ["Mind the Gap", ["S...P.....N"], { bridge: 1 }, "Cover the broken floor with one Arcane Bridge.", ["Pause first if you want time to aim."]],
+    ["Wrong Way, Clops", ["    .....N", "S....X    "], { ward: 1 }, "Cast Minor Ward directly on the marked spike tile. The Clops will turn north onto the upper passage.", ["Target the glowing △ spikes—not the floor before them.", "The Ward blocks danger; it does not make spikes safe to cross."]],
+    ["A Helpful Draft", ["    .....N", "S....X    "], { breeze: 1 }, "Aim a Gentle Breeze north at the junction before the spikes.", ["Drag from the junction toward the upper path."]],
+    ["Load-Bearing Light", ["S..HHHH..N"], { light: 1 }, "Cast Load-Bearing Illumination over the shadow-floor. The whole area becomes solid hard-light stone.", ["The dark tiles are made of shy shadow, not missing information.", "Light is structural under Apprentice Building Code §1: ‘Looks sturdy enough.’"]],
+    ["Upstairs, Somehow", ["N", "E", "E", "E", "U", ".", ".", "S"], {}, "Watch the Clops approach from the south: flat stone, then ramp, then the raised walkway.", ["The square immediately before the ↗ ramp is ordinary ground-level stone.", "Ramps connect paths exactly one elevation step apart; the Nursery end includes a safe drop."]],
+    ["Hold That Thought", ["    .....N", "S..P.X    "], { bridge: 1, ward: 1 }, "Bridge the gap, then ward the spikes to turn the group.", ["Paused casting does not start effect timers."]],
+    ["Split Decision", ["    EEEEE.N", "S....X     "], { lure: 1, breeze: 1 }, "Put both runes on the marked junction: the Lure holds everyone together, then the Breeze sends the group onto the raised route when the snack stops smelling suspicious.", ["Cast the Lure on the glowing junction immediately before the spikes.", "Drag a Breeze from that same junction toward the raised tile. It waits underneath the Lure.", "Clops now wait on a Lure instead of pacing around it; when it expires, the queued Breeze takes over."]],
+    ["The Apprentice’s Shortcut", ["S..PWW...N"], { levitate: 1, bridge: 1 }, "Levitate across both hazards, or bridge the gap and risk the long wet edge.", ["Levitation affects a nearby group, not a tile."]],
+    ["Prison Break", ["   HHH...N", "S..P..X   "], { bridge: 1, breeze: 1, light: 1, ward: 1, lure: 1 }, "Use the prison lessons together and reach the Court Wizard's lift.", ["Reveal above the junction, bridge early, then redirect."]],
+    ["Wet Feet", ["S..C......N"], { levitate: 1 }, "The current is deep enough to sweep a Clop away. Float the group over it.", ["Currents are water hazards unless frozen or floated."]],
+    ["Cold Comfort", ["S..WWW...N"], { freeze: 1 }, "Freeze the crossing. It will not stay polite forever.", ["Flash Freeze affects connected water near the target."]],
+    ["Wobbly Crossing", ["S..WWWW..N"], { levitate: 1 }, "Keep the group close and levitate them across deep water.", ["Cast near the Clops; they float for a fixed duration."]],
+    ["Against the Current", ["    .....N", "S...CX    "], { freeze: 1, breeze: 1 }, "Freeze the current and redirect the Clops at the fork.", ["Drag the breeze north from the junction."]],
+    ["Ice Has Opinions", ["S..WW.W..N"], { freeze: 2, ward: 1 }, "Two separate pools demand two freezes; delay the second until the group approaches.", ["The ice flashes when it is close to thawing."]],
+    ["Trade Places", ["   A      ", "S....B...N"], { swap: 1 }, "Swap the two marked slabs to connect the route.", ["Select Questionable Swap, then click A and B."]],
+    ["High Water Mark", ["S..T..G..N"], { breeze: 1 }, "Cross the switch before the flood timer closes the safe route.", ["The switch opens the gate; 2× speed is deterministic too."]],
+    ["Two Bad Options", ["S..PWW...N"], { bridge: 1, freeze: 1 }, "Use a bridge and ice instead of levitation on a familiar crossing.", ["Each scroll solves exactly one surface state."]],
+    ["The Floodgate Shuffle", ["    EEETG.N", "S..WWX     "], { freeze: 1, lure: 1, breeze: 1, ward: 1 }, "Freeze, regroup, and climb to the floodgate switch.", ["A ward on the spikes gives the breeze a safe turn."]],
+    ["The Nursery Below", ["   HHEE.TGN", "S..P.WW.X  "], { bridge: 1, light: 1, freeze: 1, levitate: 1, lure: 1, breeze: 1, ward: 1, swap: 1 }, "Open the final gate and bring the Clops home.", ["Pause. Read the room. Solve one danger at a time."]],
+  ];
+
+  const pre = [
+    "The apprentice finds an unlocked cell and a trail of tiny footprints.", "A Clop peers into a hole. It has made no deductions.", "The prison signage is technically correct and morally unhelpful.", "A draft carries a distant, indignant ‘meep.’", "The Court Wizard saved money by replacing four floor tiles with darkness. Fortunately, apprentice light is alarmingly load-bearing.", "The stairs were designed by a wizard who disliked knees.", "The Court Wizard's patrol is near. Timing becomes part of the trick.", "Two groups hear the Nursery bell from different ledges.", "There is always a shortcut. There is rarely a sensible shortcut.", "The Court Wizard: ‘You? An apprentice? This should be brief.’",
+    "Below the prison, every corridor has become a canal.", "The apprentice remembers one useful thing from elemental theory.", "Levitation is mostly confidence with sparkles.", "The current has strong views about route planning.", "Temporary ice is a promise made by an unreliable person.", "Two enchanted slabs refuse to sit where they are useful.", "The flood is rising toward the last dry gate.", "The satchel contains the wrong answer—and therefore the right puzzle.", "The Nursery bell rings behind three moving gates.", "The Court Wizard reaches the Nursery first. The Clops arrive louder."
+  ];
+
+  const post = [
+    "The first Clops reaches safety and immediately tries to leave again.", "The bridge holds. The apprentice writes ‘structural magic’ on a future résumé.", "The Clops turn around, surprised by geometry.", "The draft succeeds despite being apologetically gentle.", "The shadow-floor, mortified at being perceived, becomes up to code.", "Everyone reaches the top, including the one who walked sideways.", "The patrol hears only a distant blorp.", "The separated Clops reunite in a pile of relieved squeaks.", "The shortcut was questionable. The result was not.", "The Court Wizard retreats below and pulls the flood lever.",
+    "The first flooded hall is behind them.", "The ice creaks, complains, and holds.", "The group lands with eight tiny opinions about flying.", "The current loses the argument.", "Nothing builds trust like crossing ice twice.", "The slabs swap. Neither seems pleased.", "The gate rises just before the water does.", "Scarcity turns out to be another kind of spellbook.", "The Nursery door is close enough to hear.", "The Clops overwhelm the Court Wizard with hugs, noise, and complete tactical incoherence."
+  ];
+
+  function normalizeRows(rows) {
+    const width = Math.max.apply(null, rows.map((r) => r.length));
+    return { width, rows: rows.map((r) => r.padEnd(width, " ")) };
+  }
+
+  const levels = specs.map((spec, index) => {
+    const map = normalizeRows(spec[1]);
+    const levelId = `clops-${String(index + 1).padStart(2, "0")}`;
+    const clops = index === 0 ? 4 : index >= 18 ? 8 : index >= 9 ? 7 : 6;
+    const required = Math.max(2, clops - 2);
+    const world = index < 10 ? 1 : 2;
+    const startY = map.rows.findIndex((row) => row.includes("S"));
+    const startX = map.rows[startY].indexOf("S");
+    return {
+      schemaVersion: 2,
+      id: levelId,
+      number: index + 1,
+      world,
+      worldName: worlds[world - 1].name,
+      title: spec[0],
+      width: map.width,
+      height: map.rows.length,
+      rows: map.rows,
+      tiles: TILES,
+      start: { x: startX, y: startY, direction: index === 5 ? "north" : "east" },
+      clopCount: clops,
+      spawnGap: spec[2].levitate ? 0.5 : 0.72,
+      scrolls: spec[2],
+      spellTargets: index === 2 ? { ward: [{ x: 5, y: 1 }] } : index === 7 ? { lure: [{ x: 4, y: 1 }], breeze: [{ x: 4, y: 1 }] } : {},
+      starThresholds: [required, clops - 1, clops],
+      objective: spec[3],
+      hints: spec[4],
+      preDialogue: pre[index],
+      postDialogue: post[index],
+      effectDuration: index < 10 ? 12 : 16,
+      floodAt: index === 16 ? 22 : null,
+      floodTiles: index === 16 ? [{ x: 6, y: 0 }] : [],
+      objects: map.rows.flatMap((row, y) => Array.from(row).flatMap((glyph, x) => "ABGT".includes(glyph) ? [{ id: `${levelId}-${glyph.toLowerCase()}-${x}-${y}`, glyph, x, y }] : [])),
+      documentedSolutions: { minimumClear: Object.keys(spec[2]), threeStar: Object.keys(spec[2]) },
+    };
+  });
+
+  window.CLOPS_CONTENT = { schemaVersion: 2, tiles: TILES, worlds, levels };
 })();

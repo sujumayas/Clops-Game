@@ -3,86 +3,74 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Clops Demo Level</title>
+    <meta name="theme-color" content="#15101c" />
+    <title>Clops: The Nursery Below</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main class="shell">
-      <header class="hero">
-        <div>
-          <p id="levelEyebrow" class="eyebrow">World 1-1: The Prison Depths</p>
-          <h1 id="levelTitle">Clops: Bridge &amp; Blorp</h1>
-        </div>
-        <div class="hero__stats" aria-live="polite">
-          <span><strong id="savedCount">0</strong> saved</span>
-          <span><strong id="lostCount">0</strong> lost</span>
-          <span><strong id="remainingCount">6</strong> wandering</span>
-        </div>
-      </header>
-
-      <section class="game-layout">
-        <aside class="panel panel--spellbook" aria-label="Spellbook">
-          <div class="mana-card">
-            <div class="mana-card__label">
-              <span>Mana</span>
-              <strong id="manaText">100 / 150</strong>
-            </div>
-            <div class="mana-meter" aria-hidden="true">
-              <div id="manaFill" class="mana-meter__fill"></div>
-            </div>
+    <a class="skip-link" href="#mainContent">Skip to game</a>
+    <main id="mainContent" class="app">
+      <section id="titleScreen" class="screen title-screen" aria-labelledby="gameTitle">
+        <div class="title-art" aria-hidden="true"><span class="moon"></span><span class="tower"></span><span class="clop-eye">●</span></div>
+        <div class="title-copy">
+          <p class="eyebrow">An apprentice rescue in twenty small disasters</p>
+          <h1 id="gameTitle">Clops<br><span>The Nursery Below</span></h1>
+          <p>The Court Wizard stole the castle's baby cyclopes. You have eight unreliable spells, a satchel of one-use scrolls, and absolutely no adult supervision.</p>
+          <div class="button-stack">
+            <button id="continueButton" class="primary-button" type="button">Continue</button>
+            <button id="newGameButton" class="secondary-button" type="button">New game</button>
+            <button class="secondary-button" data-open-settings type="button">Settings</button>
           </div>
+        </div>
+      </section>
 
-          <div>
-            <h2>Spellbook</h2>
-            <p class="muted">Select a spell, then click or drag on the dungeon. Hotkeys: 1-4.</p>
+      <section id="campaignScreen" class="screen" hidden aria-labelledby="campaignTitle">
+        <header class="page-header">
+          <div><p class="eyebrow">Castle route</p><h1 id="campaignTitle">Choose a rescue</h1></div>
+          <div class="header-actions"><button data-open-settings class="icon-button" type="button">Settings</button><button id="campaignHomeButton" class="icon-button" type="button">Title</button></div>
+        </header>
+        <div id="storyCard" class="story-card" role="status"></div>
+        <div id="worldList" class="world-list"></div>
+      </section>
+
+      <section id="gameScreen" class="screen game-screen" hidden aria-labelledby="levelTitle">
+        <header class="game-header">
+          <div><p id="levelEyebrow" class="eyebrow"></p><h1 id="levelTitle"></h1></div>
+          <div class="rescue-stats" aria-live="polite"><span><strong id="savedCount">0</strong> saved</span><span><strong id="lostCount">0</strong> lost</span><span><strong id="remainingCount">0</strong> roaming</span></div>
+        </header>
+        <div class="game-layout">
+          <aside class="panel spell-panel" aria-label="Scroll satchel">
+            <div><h2>Scroll satchel</h2><p class="muted">Choose a scroll, then target a marked tile. Invalid magic is never consumed.</p></div>
             <div id="spellbook" class="spellbook"></div>
-          </div>
-
-          <div class="objective">
-            <h2>Objective</h2>
-            <p id="objectiveSummary">Save at least 4 of 6 Clops. Perfect run: save all six.</p>
-            <ul id="objectiveTips"></ul>
-          </div>
-        </aside>
-
-        <section class="stage-wrap" aria-label="Playable Clops demo">
-          <div class="stage-toolbar">
-            <span id="levelStatus">Waiting for the mage.</span>
-            <div class="toolbar-groups">
-              <div class="level-tools" aria-label="Level tools">
-                <button id="previousLevelButton" class="small-button" type="button" aria-label="Previous level">Prev</button>
-                <select id="levelSelect" class="level-select" aria-label="Select level"></select>
-                <button id="nextLevelButton" class="small-button" type="button" aria-label="Next level">Next</button>
-                <button id="importButton" class="small-button" type="button">Import JSON</button>
-                <button id="exportButton" class="small-button" type="button">Export JSON</button>
-                <input id="importInput" type="file" accept="application/json,.json" hidden />
-              </div>
-              <div class="toolbar-actions">
-                <button id="pauseButton" class="small-button" type="button">Pause</button>
-                <button id="restartButton" class="small-button" type="button">Restart</button>
-              </div>
-            </div>
-          </div>
-          <div class="stage">
-            <canvas id="gameCanvas" width="960" height="620" aria-label="Isometric dungeon level"></canvas>
-            <div id="cursorHint" class="cursor-hint" hidden></div>
-            <div id="modal" class="modal">
-              <div class="modal__card">
-                <p id="modalEyebrow" class="eyebrow">Tutorial Demo</p>
-                <h2 id="modalTitle">Rescue the Clops</h2>
-                <p id="modalText">
-                  Six baby cyclopes will waddle forward without thinking. Use Tier 1 magic
-                  to guide them across the pit, around the spikes, and into the glowing nursery.
-                </p>
-                <button id="modalButton" class="primary-button" type="button">Start Rescue</button>
-              </div>
-            </div>
-          </div>
-        </section>
+            <div class="objective"><h2>Rescue thresholds</h2><div id="thresholds" class="thresholds"></div><p id="objectiveSummary"></p><button id="hintButton" class="text-button" type="button">Show next hint</button><p id="hintText" class="hint" aria-live="polite"></p></div>
+          </aside>
+          <section class="stage-wrap" aria-label="Dungeon diorama">
+            <div class="stage-toolbar"><span id="levelStatus" role="status"></span><div class="toolbar-actions"><button id="speedButton" class="small-button" type="button">Speed 1×</button><button id="pauseButton" class="small-button" type="button">Pause</button><button id="restartButton" class="small-button" type="button">Restart</button><button id="mapButton" class="small-button" type="button">Map</button></div></div>
+            <div class="stage"><canvas id="gameCanvas" width="1024" height="640" tabindex="0" aria-label="Isometric dungeon. Use the scroll buttons and pointer to cast."></canvas><div id="cursorHint" class="cursor-hint" hidden></div></div>
+            <div class="legend"><span>◆ safe</span><span>△ danger</span><span>≈ water</span><span>↗ elevation</span><span>◎ target</span></div>
+          </section>
+        </div>
       </section>
     </main>
 
+    <div id="dialog" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="dialog-card"><p id="dialogEyebrow" class="eyebrow"></p><h2 id="dialogTitle"></h2><div id="dialogBody"></div><div id="dialogActions" class="dialog-actions"></div></div>
+    </div>
+
+    <div id="settingsDialog" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <form id="settingsForm" class="dialog-card settings-card"><p class="eyebrow">Apprentice preferences</p><h2 id="settingsTitle">Settings &amp; local data</h2>
+        <label>Music <input name="music" type="range" min="0" max="1" step="0.1" /></label>
+        <label>Effects <input name="effects" type="range" min="0" max="1" step="0.1" /></label>
+        <label class="check"><input name="muted" type="checkbox" /> Mute all audio</label>
+        <label class="check"><input name="reducedEffects" type="checkbox" /> Reduced effects and motion</label>
+        <label>Default speed <select name="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label>
+        <div class="dialog-actions"><button id="exportStatsButton" class="secondary-button" type="button">Copy playtest summary</button><button id="resetStatsButton" class="danger-button" type="button">Reset statistics</button><button id="resetProgressButton" class="danger-button" type="button">Reset progress</button><button id="closeSettingsButton" class="primary-button" type="submit">Done</button></div>
+      </form>
+    </div>
+
+    <script>window.CLOPS_SURVEY_URL = "";</script>
     <script src="./levels.js"></script>
+    <script src="./persistence.js"></script>
     <script src="./game.js"></script>
   </body>
 </html>
