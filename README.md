@@ -22,7 +22,7 @@ Between steps you may cast as many spells as you like. Each is a card and can be
 - Dots show where everyone is about to go. A red cross means somebody is about to have an adventure.
 - **Undo** is free and has no limit. You can also tap any dot on the timeline.
 - **Hint** works from where you are now. It nudges first, then says which spell, then shows you. If the room can no longer be solved, it tells you how far to rewind.
-- Stuck? Several rooms are always open, and a floor needs only 5 of its 8 rooms to let you climb.
+- Stuck? There is always another room to try, and a floor needs only 5 of its 8 rooms to let you climb.
 - Most rooms have a second, harder goal: a lost sock, or finishing with a spell to spare. These earn hats. The hats do nothing. They are very good hats.
 
 | Clop | What it does |

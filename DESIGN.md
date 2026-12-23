@@ -22,7 +22,7 @@ Anyone who likes a puzzle and doesn't like being hurried: roughly 8 to 80. A par
 | --- | --- | --- |
 | Show the consequences before the player commits | [*Into the Breach*](https://gamedeveloper.com/design/-i-into-the-breach-i-dev-on-ui-design-sacrifice-cool-ideas-for-the-sake-of-clarity-every-time-) | Footprints for the next turns, a red cross for trouble, and a live preview while you aim |
 | A small hand of cards on an isometric board | [*Golf Peaks*](https://store.steampowered.com/app/923260/Golf_Peaks/) | Every spell is a card, used once. The board can be turned, because counting tiles behind a wall is not a puzzle |
-| Several problems open at once | [*A Monster's Expedition*](https://www.gamedeveloper.com/game-platforms/the-relaxing-open-world-puzzle-design-of-i-a-monster-s-expedition-i-) | At least three rooms open, 5 of 8 to climb |
+| Several problems open at once | [*A Monster's Expedition*](https://www.gamedeveloper.com/game-platforms/the-relaxing-open-world-puzzle-design-of-i-a-monster-s-expedition-i-) | At least two rooms open on a new floor, 5 of 8 to climb |
 | Hints that nudge first, harder branches off to the side | [*Railbound*](https://thegamecrater.com/railbound-pc-review/) | Three-step hints, optional second goals |
 | Undo without limits | [players](https://itch.io/post/1642609) asking for it, again and again | Undo, redo and a timeline you can tap |
 | Creatures who will not stop walking | [*Lemmings*](https://www.hardcoregaming101.net/lemmings/) | Clops, minus the clock and the pixel-perfect clicking |
