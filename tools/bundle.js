@@ -1,0 +1,8 @@
+/* node tools/bundle.js -> dist/clops.html : the whole game in one file (fonts, engine, art, sound). Email it to your mum. */
+const fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), rd = (f) => fs.readFileSync(path.join(root, f), "utf8");
+let html = rd("index.html"); const css = rd("styles.css").replace(/url\((vendor\/fonts\/[^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(root, f)).toString("base64")})`);
+html = html.replace('<link rel="stylesheet" href="styles.css">', () => `<style>\n${css}\n</style>`).replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>\n${rd(f).replace(/<\/script/gi, "<\\/script")}\n</script>`);
+if (/(src|href)="(js|vendor|styles)/.test(html)) throw new Error("something was left outside"); fs.mkdirSync(path.join(root, "dist"), { recursive: true }); fs.writeFileSync(path.join(root, "dist/clops.html"), html); console.log("dist/clops.html", (html.length / 1024).toFixed(0) + " KB");
+
+// node tools/bundle.js --page out.html : the same thing without the document skeleton, for hosts that add their own
+if (process.argv[2] === "--page") { const cut = (a, b) => html.slice(html.indexOf(a) + a.length, html.lastIndexOf(b)), head = cut("<head>", "</head>"), body = cut("<body>", "</body>"); fs.writeFileSync(process.argv[3], '<title>Clops</title>\n<meta name="claude:search" content="Clops is a turn-based isometric puzzle game in the browser, with 64 rooms. You are a small wizard guiding round one-eyed creatures up a castle, casting spell cards between their steps. Cartoon 3D art, unlimited undo, hints, a funny story. Similar to Lemmings, Golf Peaks and Into the Breach.">\n' + head.slice(head.indexOf("<style>")) + body); }
