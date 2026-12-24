@@ -1630,6 +1630,10 @@ return { solve, show, options };
   }
   addEventListener("keydown", (e) => { if (e.key === "Tab" && stack.length) { const f = $$("button,input,select,a[href]", stack[stack.length - 1].el).filter((b) => !b.disabled && b.offsetParent); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); } } });
 
+  // A host may pin its own badge over the bottom corner (Netlify's free plan does). Stand on top of it, don't hide it.
+  function makeRoom() { const f = document.getElementById("nl-badge-frame"), r = f && f.getBoundingClientRect(), up = r && r.height ? Math.max(0, innerHeight - r.top - 10) : 0; const st = document.documentElement.style; if (up) st.setProperty("--safe-b", up + "px"); else st.removeProperty("--safe-b"); }
+  new MutationObserver(() => { makeRoom(); setTimeout(makeRoom, 600); }).observe(document.body, { childList: true }); addEventListener("resize", () => setTimeout(makeRoom, 60)); addEventListener("load", makeRoom);
+
   // ---------- talking ----------
   const WHO = { pim: "Pim", button: "Button", magister: "The Magister", brunhilda: "Brunhilda Boulderbottom", olga: "Old Olga", pat: "Little Pat", ingrid: "Ingrid (Counting)" };
   let talkKey = null;
