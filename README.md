@@ -8,6 +8,8 @@ You are Pim, who mops the dungeon, and who is by accident the only wizard in the
 
 ## Play
 
+Play online: <https://clops-castle.netlify.app>
+
 Open `index.html` in any modern browser. There is nothing to install or build.
 
 - `dist/clops.html` is the whole game in one file.
